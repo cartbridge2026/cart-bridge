@@ -1,0 +1,1965 @@
+/**
+ * Enterprise Minimalist Admin Panel UI for CartBridge
+ *
+ * Light Theme (Linear / Stripe / Vercel aesthetic):
+ * - Pure white cards & panels with subtle 1px border (#e2e8f0).
+ * - Canvas background: clean off-white (#f8fafc).
+ * - High-contrast typography: rich dark slate (#0f172a), medium slate (#475467), subtle slate (#64748b).
+ * - Responsive table container with smooth horizontal scroll and completely hidden scrollbars.
+ * - Minimum column widths so text/data is never clipped or unreadable.
+ */
+
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function renderAdminLoginPage(errorMessage = '', redirectUrl = '/admin') {
+    const errorHtml = errorMessage ? `<div class="error-banner">${escapeHtml(errorMessage)}</div>` : '';
+    const safeRedirect = escapeHtml(redirectUrl || '/admin');
+
+    return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign In &mdash; CartBridge Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; width: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+    * {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    .login-container {
+      width: 100%;
+      max-width: 380px;
+    }
+    .brand-header {
+      margin-bottom: 28px;
+      text-align: left;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .login-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+    .login-sub {
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+    .login-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 28px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+    .error-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+    .form-group { margin-bottom: 18px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      color: #0f172a;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 1px #0f172a;
+    }
+    input::placeholder { color: #94a3b8; }
+    .btn-submit {
+      width: 100%;
+      height: 38px;
+      margin-top: 8px;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-submit:hover { background: #1e293b; }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+    .login-footer {
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="brand-header">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+          <path d="m3.3 7 8.7 5 8.7-5"/>
+          <path d="M12 22V12"/>
+        </svg>
+      </div>
+      <h1 class="login-title">CartBridge Admin</h1>
+      <p class="login-sub">Sign in with your administrator credentials to manage stores and platform settings.</p>
+    </div>
+
+    <div class="login-card">
+      ${errorHtml}
+      <form method="POST" action="/admin/login">
+        <input type="hidden" name="redirect" value="${safeRedirect}" />
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="admin@cartbridge.io" required autofocus />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 24px;">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" placeholder="••••••••••••" required />
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-submit">Continue</button>
+      </form>
+    </div>
+    <div class="login-footer">Protected Enterprise Gateway &bull; Encrypted Session</div>
+  </div>
+</body>
+</html>`;
+}
+
+function renderAdminDashboardPage({ admin, callbackBase = '' }) {
+    const safeAdminEmail = escapeHtml(admin?.email || 'Admin');
+    const safeAdminRole = escapeHtml(admin?.role || 'superadmin');
+    const safeCallback = escapeHtml(callbackBase || '');
+
+    return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CartBridge Admin</title>
+  <style>
+    /* Reset & Base Tokens (Clean Modern SaaS Light Palette) */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Scrollbar System (Completely hidden visually while preserving smooth scrolling) */
+    * {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* App Shell */
+    .app-layout {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      min-width: 220px;
+      max-width: 220px;
+      background: #ffffff;
+      border-right: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 100;
+    }
+    .sidebar-header {
+      height: 56px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0f172a;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #0f172a;
+    }
+    .brand-pill {
+      font-size: 10px;
+      font-weight: 500;
+      color: #64748b;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: auto;
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding: 12px 8px;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .nav-menu li { margin-bottom: 2px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: #475467;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.12s, color 0.12s;
+    }
+    .nav-item:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .nav-item.active {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .nav-icon {
+      width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+    .nav-item:hover .nav-icon,
+    .nav-item.active .nav-icon {
+      color: #0f172a;
+    }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid #e2e8f0;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .user-block {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .user-avatar {
+      width: 26px;
+      height: 26px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .user-meta { min-width: 0; }
+    .user-email {
+      font-size: 12px;
+      font-weight: 500;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .user-role {
+      font-size: 10px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      font-weight: 500;
+    }
+    .btn-logout {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      padding: 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      transition: color 0.12s, background 0.12s;
+    }
+    .btn-logout:hover {
+      color: #0f172a;
+      background: #f1f5f9;
+    }
+
+    /* Main Content Area */
+    .main-viewport {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #f8fafc;
+      min-width: 0;
+    }
+    .topbar {
+      height: 56px;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      background: #ffffff;
+    }
+    .breadcrumb-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-top-action {
+      height: 32px;
+      padding: 0 12px;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-top-action:hover { background: #1e293b; }
+
+    .content-scrollable {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .tab-content { display: none; width: 100%; max-width: 100%; min-width: 0; }
+    .tab-content.active { display: block; }
+
+    /* Stat KPI Cards Grid */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+      width: 100%;
+    }
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px 18px;
+      min-width: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+    }
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      margin-top: 6px;
+    }
+    .kpi-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    .dot-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .dot-green { background: #10b981; }
+    .dot-red { background: #ef4444; }
+
+    /* Card Panels */
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      overflow: hidden;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .panel-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: #ffffff;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .panel-sub {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    /* Filters & Search Toolbar */
+    .toolbar-row {
+      padding: 14px 20px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: #ffffff;
+    }
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0 10px;
+      height: 32px;
+      width: 280px;
+      gap: 8px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-input-wrap:focus-within {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 1px #0f172a;
+    }
+    .search-input-wrap input {
+      background: transparent;
+      border: none;
+      color: #0f172a;
+      font-size: 12px;
+      outline: none;
+      width: 100%;
+    }
+    .search-input-wrap input::placeholder { color: #94a3b8; }
+    .search-icon-svg { color: #64748b; flex-shrink: 0; }
+
+    /* Segmented Control */
+    .segmented-control {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+      background: transparent;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .seg-btn:hover { color: #0f172a; }
+    .seg-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Tables (Smooth scroll with hidden scrollbar visuals) */
+    .table-container {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .table-container::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    .recent-table { min-width: 640px; }
+    .stores-table { min-width: 920px; }
+    thead th {
+      height: 38px;
+      padding: 0 12px;
+      background: #f8fafc;
+      color: #475467;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    tbody tr {
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.1s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody td {
+      padding: 12px 12px;
+      color: #334155;
+      vertical-align: middle;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Status Pills */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 9999px;
+    }
+    .status-pill.active {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+    .status-pill.disabled {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #64748b;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    .status-dot.active { background: #10b981; }
+    .status-dot.disabled { background: #94a3b8; }
+
+    /* Missing Scopes / Token Alerts */
+    .scope-banner {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      color: #92400e;
+    }
+    .scope-banner.active { display: block; }
+    .scope-banner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .scope-banner-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #92400e;
+    }
+    .scope-banner-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scope-banner-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #fde68a;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    .scope-badges {
+      margin-top: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      white-space: normal;
+    }
+    .scope-pill-warn {
+      display: inline-block;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 10px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 4px;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .token-pill-err {
+      display: inline-block;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 10px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 4px;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .setup-warn-box {
+      margin-top: 10px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 6px;
+      color: #92400e;
+      font-size: 12px;
+    }
+
+    /* Minimal Switch Component */
+    .switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 32px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: .15s;
+      border-radius: 18px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 2px;
+      bottom: 2px;
+      background-color: #ffffff;
+      transition: .15s;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    }
+    input:checked + .slider { background-color: #10b981; }
+    input:checked + .slider:before {
+      transform: translateX(14px);
+      background-color: #ffffff;
+    }
+
+    /* Buttons */
+    .btn-icon-subtle {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.12s;
+    }
+    .btn-icon-subtle:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+    .btn-danger-subtle {
+      background: #ffffff;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.12s;
+    }
+    .btn-danger-subtle:hover {
+      background: #fef2f2;
+      border-color: #f87171;
+      color: #b91c1c;
+    }
+    .btn-secondary {
+      height: 32px;
+      padding: 0 12px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn-secondary:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    /* Form Layouts (Setup & Settings) */
+    .form-container {
+      max-width: 640px;
+      padding: 24px 20px;
+      background: #ffffff;
+    }
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .form-field { margin-bottom: 18px; }
+    .form-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .form-field input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      color: #0f172a;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-field input:focus {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 1px #0f172a;
+    }
+    .field-hint {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+    .field-hint strong { color: #334155; }
+    .field-hint code {
+      font-family: ui-monospace, Menlo, monospace;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn-primary {
+      height: 36px;
+      padding: 0 16px;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .btn-primary:hover { background: #1e293b; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Results Box */
+    .setup-result {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 6px;
+      display: none;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .setup-result.ok {
+      display: block;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+    .setup-result.err {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+    }
+    .token-display {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 12px;
+      word-break: break-all;
+      color: #0f172a;
+    }
+
+    /* Modal Dialog */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 420px;
+      padding: 22px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+    .modal-title { font-size: 15px; font-weight: 600; color: #0f172a; margin-bottom: 8px; }
+    .modal-desc { font-size: 13px; color: #475467; line-height: 1.5; margin-bottom: 22px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .btn-danger {
+      height: 32px;
+      padding: 0 14px;
+      background: #ef4444;
+      border: none;
+      color: #ffffff;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-danger:hover { background: #dc2626; }
+
+    /* Minimal Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      display: none;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      z-index: 2000;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .sidebar {
+        width: 196px;
+        min-width: 196px;
+        max-width: 196px;
+      }
+      .topbar { padding: 0 18px; }
+      .content-scrollable { padding: 18px; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      html, body {
+        height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+      .app-layout {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      .main-viewport {
+        overflow: visible;
+      }
+      .content-scrollable {
+        overflow: visible;
+        padding: 14px;
+      }
+      .sidebar {
+        width: 100%;
+        min-width: 100%;
+        max-width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .sidebar-header {
+        height: 48px;
+        padding: 0 14px;
+      }
+      .nav-menu {
+        display: flex;
+        flex-wrap: wrap;
+        padding: 6px 10px;
+        gap: 4px;
+      }
+      .nav-menu li { margin-bottom: 0; flex-shrink: 0; }
+      .nav-item { padding: 6px 8px; gap: 6px; font-size: 12px; white-space: nowrap; }
+      .sidebar-footer { padding: 8px 14px; }
+      .topbar {
+        padding: 10px 14px;
+        height: auto;
+        min-height: 50px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .panel-header { padding: 14px 16px; }
+      .toolbar-row { padding: 12px 14px; gap: 10px; }
+      .search-input-wrap { width: 100%; }
+      .segmented-control { width: 100%; }
+      .segmented-control .seg-btn { flex: 1; text-align: center; }
+      .form-container { padding: 18px 16px; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .grid-2col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .stats-row { grid-template-columns: 1fr; }
+      .kpi-value { font-size: 22px; }
+      .modal-box { padding: 18px; }
+      .modal-actions { flex-direction: column-reverse; }
+      .modal-actions button { width: 100%; }
+      #toast {
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+            <path d="m3.3 7 8.7 5 8.7-5"/>
+            <path d="M12 22V12"/>
+          </svg>
+        </div>
+        <span class="brand-title">CartBridge</span>
+        <span class="brand-pill">Admin</span>
+      </div>
+
+      <ul class="nav-menu">
+        <li>
+          <a class="nav-item active" data-tab="dashboard">
+            <span class="nav-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/>
+                <rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+              </svg>
+            </span>
+            Dashboard
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" data-tab="stores">
+            <span class="nav-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/>
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/>
+                <path d="M2 7h20"/>
+              </svg>
+            </span>
+            Users &amp; Stores
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" data-tab="setup">
+            <span class="nav-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            </span>
+            Setup Wizard
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" data-tab="settings">
+            <span class="nav-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </span>
+            Settings
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-block">
+          <div class="user-avatar">${safeAdminEmail.charAt(0).toUpperCase()}</div>
+          <div class="user-meta">
+            <div class="user-email" title="${safeAdminEmail}">${safeAdminEmail}</div>
+            <div class="user-role">${safeAdminRole}</div>
+          </div>
+        </div>
+        <a href="/admin/logout" class="btn-logout" title="Sign out">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+          </svg>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-viewport">
+      <header class="topbar">
+        <div class="breadcrumb-title" id="pageHeading">Dashboard</div>
+        <div class="topbar-actions">
+          <button class="btn-top-action" onclick="switchTab('setup')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Connect Store
+          </button>
+        </div>
+      </header>
+
+      <div class="content-scrollable">
+
+        <!-- TAB 1: DASHBOARD -->
+        <section id="tab-dashboard" class="tab-content active">
+          <div id="dashboardScopeAlert" class="scope-banner"></div>
+          <div class="stats-row">
+            <div class="kpi-card">
+              <div class="kpi-label">Registered Users</div>
+              <div class="kpi-value" id="statUsers">-</div>
+              <div class="kpi-indicator">Store owners &amp; merchants</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Connected Stores</div>
+              <div class="kpi-value" id="statStores">-</div>
+              <div class="kpi-indicator">Total tenant deployments</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active Stores</div>
+              <div class="kpi-value" id="statActive">-</div>
+              <div class="kpi-indicator">
+                <span class="dot-indicator dot-green"></span> Operational
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Disabled Stores</div>
+              <div class="kpi-value" id="statDisabled">-</div>
+              <div class="kpi-indicator">
+                <span class="dot-indicator dot-red"></span> Unpaid / suspended
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Recent Stores</div>
+                <div class="panel-sub">Latest connected Shopify store deployments</div>
+              </div>
+              <button class="btn-secondary" onclick="switchTab('stores')">View All &rarr;</button>
+            </div>
+            <div class="table-container">
+              <table class="recent-table">
+                <thead>
+                  <tr>
+                    <th style="width: 32%;">Store &amp; Shopify Domain</th>
+                    <th style="width: 34%;">Source Catalog</th>
+                    <th style="width: 16%;">Status</th>
+                    <th style="width: 18%;">Connected</th>
+                  </tr>
+                </thead>
+                <tbody id="recentStoresTable">
+                  <tr><td colspan="4" style="text-align: center; color: #64748b; padding: 28px;">Loading store data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: USERS & STORES -->
+        <section id="tab-stores" class="tab-content">
+          <div id="storesScopeAlert" class="scope-banner"></div>
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Stores &amp; Tenants</div>
+                <div class="panel-sub">Toggle store connectivity to enable or suspend storefront access for unpaid clients.</div>
+              </div>
+              <button type="button" class="btn-secondary" id="checkAllScopesBtn" onclick="recheckAllStoreScopes()">Check Scopes</button>
+            </div>
+
+            <div class="toolbar-row">
+              <div class="search-input-wrap">
+                <svg class="search-icon-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input type="text" id="storeSearchInput" placeholder="Search stores, domains, emails..." oninput="handleSearch()" />
+              </div>
+
+              <div class="segmented-control">
+                <button class="seg-btn active" data-filter="all" onclick="setFilter('all')">All</button>
+                <button class="seg-btn" data-filter="enabled" onclick="setFilter('enabled')">Active</button>
+                <button class="seg-btn" data-filter="disabled" onclick="setFilter('disabled')">Disabled</button>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table class="stores-table">
+                <thead>
+                  <tr>
+                    <th style="width: 165px;">Store &amp; Domain</th>
+                    <th style="width: 145px;">Merchant</th>
+                    <th style="width: 150px;">Source Catalog</th>
+                    <th style="width: 175px;">Store Key</th>
+                    <th style="width: 130px;">Access</th>
+                    <th style="width: 92px;">Created</th>
+                    <th style="width: 78px; text-align: right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="storesTableBody">
+                  <tr><td colspan="7" style="text-align: center; color: #64748b; padding: 32px;">Loading stores...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: SETUP WIZARD -->
+        <section id="tab-setup" class="tab-content">
+          <div class="panel" style="max-width: 680px; margin: 0 auto;">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Connect Shopify Store</div>
+                <div class="panel-sub">Authenticate credentials, register webhooks, lock domain, and save tenant to database.</div>
+              </div>
+            </div>
+
+            <div class="form-container">
+              <form id="adminSetupForm">
+                <div class="grid-2col">
+                  <div class="form-field">
+                    <label for="setup_store_name">Store Name</label>
+                    <input id="setup_store_name" type="text" placeholder="Trendy Footwear" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="setup_user_name">Merchant Name</label>
+                    <input id="setup_user_name" type="text" placeholder="Alex Morgan" required />
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="setup_user_email">Merchant Email</label>
+                  <input id="setup_user_email" type="email" placeholder="merchant@shopify.com" required />
+                  <div class="field-hint">Used to link store ownership in the directory.</div>
+                </div>
+
+                <div class="form-field">
+                  <label for="setup_source_url">Source Catalog URL</label>
+                  <input id="setup_source_url" type="text" placeholder="https://supplier-store.com" required />
+                  <div class="field-hint">Upstream supplier catalog endpoint URL (e.g. <code>https://supplier-store.com</code>).</div>
+                </div>
+
+                <div class="form-field">
+                  <label for="setup_shopify_store">Shopify Store Domain</label>
+                  <input id="setup_shopify_store" type="text" placeholder="your-store.myshopify.com" required />
+                  <div class="field-hint">Token is cryptographically locked to this exact Shopify domain.</div>
+                </div>
+
+                <div class="form-field">
+                  <label for="setup_shopify_token">Shopify Admin API Token</label>
+                  <input id="setup_shopify_token" type="password" placeholder="shpat_••••••••••••••••••••••••••••••••" required />
+                  <div class="field-hint">Starts with <code>shpat_</code>. Found under <strong>Shopify Admin &rarr; Develop apps &rarr; API credentials</strong>. Required scopes: <code>write_draft_orders</code>, <code>read_orders</code>.</div>
+                </div>
+
+                <div class="form-field">
+                  <label for="setup_webhook_secret">Webhook Secret (Optional)</label>
+                  <input id="setup_webhook_secret" type="password" placeholder="shpss_••••••••••••••••••••••••••••••••" />
+                  <div class="field-hint">Used to sign &amp; verify incoming Shopify <code>orders/create</code> events.</div>
+                </div>
+
+                <div class="form-field" style="margin-bottom: 24px;">
+                  <label for="setup_callback_base">Public CartBridge Server URL</label>
+                  <input id="setup_callback_base" type="url" value="${safeCallback}" placeholder="https://cartbridge-0b0a.onrender.com" />
+                </div>
+
+                <button type="submit" id="setupSubmitBtn" class="btn-primary" style="width: 100%;">Verify &amp; Connect Store</button>
+              </form>
+
+              <div id="setupResultBox" class="setup-result"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: SETTINGS -->
+        <section id="tab-settings" class="tab-content">
+          <div class="panel" style="max-width: 540px; margin-bottom: 20px;">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Admin Profile</div>
+                <div class="panel-sub">Authenticated account metadata.</div>
+              </div>
+            </div>
+            <div class="form-container">
+              <div class="form-field">
+                <label>Email Address</label>
+                <input type="text" value="${safeAdminEmail}" disabled style="background: #f1f5f9; color: #64748b; cursor: not-allowed;" />
+              </div>
+              <div class="form-field">
+                <label>Role</label>
+                <input type="text" value="${safeAdminRole}" disabled style="background: #f1f5f9; color: #64748b; cursor: not-allowed;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="max-width: 540px;">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Change Password</div>
+                <div class="panel-sub">Update master administrator credentials.</div>
+              </div>
+            </div>
+            <div class="form-container">
+              <form id="changePasswordForm">
+                <div class="form-field">
+                  <label for="current_password">Current Password</label>
+                  <input id="current_password" type="password" required />
+                </div>
+                <div class="form-field">
+                  <label for="new_password">New Password</label>
+                  <input id="new_password" type="password" required />
+                </div>
+                <div class="form-field" style="margin-bottom: 24px;">
+                  <label for="confirm_password">Confirm New Password</label>
+                  <input id="confirm_password" type="password" required />
+                </div>
+                <button type="submit" class="btn-primary">Update Password</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Minimal Confirmation Modal -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal-box">
+      <div class="modal-title" id="modalTitle">Disable Store Access</div>
+      <div class="modal-desc" id="modalDesc">
+        Are you sure you want to disable this store? When disabled, regular visitors and shoppers on Shopify will immediately be blocked from browsing catalog products and checking out.
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeConfirmModal()">Cancel</button>
+        <button class="btn-danger" id="confirmActionBtn">Disable Store</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Toast -->
+  <div id="toast"></div>
+
+  <script>
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let currentFilter = 'all';
+    let storesData = [];
+    let allStoresCache = [];
+    let pendingStoreAction = null;
+
+    function getMissingScopes(store) {
+      if (Array.isArray(store?.missing_scopes)) return store.missing_scopes;
+      if (Array.isArray(store?.details?.missing_scopes)) return store.details.missing_scopes;
+      return [];
+    }
+
+    function getTokenError(store) {
+      return store?.token_error || store?.details?.token_error || '';
+    }
+
+    function renderScopeBadges(store) {
+      const missing = getMissingScopes(store);
+      const tokenErr = getTokenError(store);
+      if (missing.length === 0 && !tokenErr) return '';
+      let html = '<div class="scope-badges">';
+      if (tokenErr) {
+        html += '<span class="token-pill-err" title="' + escapeHtml(tokenErr) + '">Token invalid</span>';
+      }
+      html += missing.map(sc => '<span class="scope-pill-warn" title="Enable ' + escapeHtml(sc) + ' in Shopify App Configuration">Missing: ' + escapeHtml(sc) + '</span>').join('');
+      html += '</div>';
+      return html;
+    }
+
+    function renderScopeAlerts(list) {
+      const issues = (list || []).filter(s => getMissingScopes(s).length > 0 || Boolean(getTokenError(s)));
+      const targets = ['dashboardScopeAlert', 'storesScopeAlert'];
+      targets.forEach(elId => {
+        const box = document.getElementById(elId);
+        if (!box) return;
+        if (issues.length === 0) {
+          box.className = 'scope-banner';
+          box.innerHTML = '';
+          return;
+        }
+        box.className = 'scope-banner active';
+        const itemsHtml = issues.map(s => {
+          const missing = getMissingScopes(s);
+          const tokenErr = getTokenError(s);
+          const pills = [
+            ...(tokenErr ? ['<span class="token-pill-err" title="' + escapeHtml(tokenErr) + '">' + escapeHtml(tokenErr) + '</span>'] : []),
+            ...missing.map(sc => '<span class="scope-pill-warn">' + escapeHtml(sc) + '</span>')
+          ].join(' ');
+          return '<div class="scope-banner-item">' +
+            '<div style="min-width: 0;">' +
+              '<strong style="color: #0f172a;">' + escapeHtml(s.store_name) + '</strong> ' +
+              '<span style="color: #64748b;">(' + escapeHtml(s.shopify_domain) + ')</span>' +
+              '<div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px;">' + pills + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn-secondary" style="height: 28px; font-size: 11px; flex-shrink: 0;" data-id="' + escapeHtml(s.id) + '" onclick="recheckStoreScopes(this.dataset.id, this)">Re-check</button>' +
+          '</div>';
+        }).join('');
+
+        box.innerHTML =
+          '<div class="scope-banner-head">' +
+            '<div class="scope-banner-title">' +
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+                '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>' +
+              '</svg>' +
+              '<span>Shopify Scope / Token Attention Required (' + issues.length + (issues.length === 1 ? ' store' : ' stores') + ')</span>' +
+            '</div>' +
+            '<button type="button" class="btn-secondary" style="height: 28px; font-size: 11px;" onclick="recheckAllStoreScopes()">Check All Scopes</button>' +
+          '</div>' +
+          '<div class="scope-banner-list">' + itemsHtml + '</div>';
+      });
+    }
+
+    async function recheckStoreScopes(storeId, btnEl) {
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Checking...';
+      }
+      try {
+        const res = await fetch('/api/admin/stores/' + encodeURIComponent(storeId) + '/check-scopes', {
+          method: 'POST'
+        });
+        const json = await res.json();
+        if (!res.ok || json.status !== 'success') {
+          throw new Error(json.message || 'Scope check failed');
+        }
+        const d = json.data || {};
+        if (d.token_error) {
+          showToast('Token issue: ' + d.token_error);
+        } else if (Array.isArray(d.missing_scopes) && d.missing_scopes.length > 0) {
+          showToast('Missing scopes: ' + d.missing_scopes.join(', '));
+        } else {
+          showToast('All required Shopify scopes active');
+        }
+        await loadStores();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = 'Re-check';
+        }
+      }
+    }
+
+    async function recheckAllStoreScopes() {
+      const btn = document.getElementById('checkAllScopesBtn');
+      const list = allStoresCache.length > 0 ? allStoresCache : storesData;
+      if (!list || list.length === 0) {
+        showToast('No stores to check');
+        return;
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Checking...';
+      }
+      try {
+        let issueCount = 0;
+        for (const s of list) {
+          const res = await fetch('/api/admin/stores/' + encodeURIComponent(s.id) + '/check-scopes', { method: 'POST' });
+          const json = await res.json();
+          const d = json.data || {};
+          if (d.token_error || (Array.isArray(d.missing_scopes) && d.missing_scopes.length > 0)) {
+            issueCount++;
+          }
+        }
+        await loadStores();
+        showToast(issueCount > 0 ? (issueCount + ' store(s) need Shopify permissions') : 'All store scopes verified cleanly');
+      } catch (err) {
+        alert('Scope verification error: ' + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Check Scopes';
+        }
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    // Navigation Switcher
+    function switchTab(tabId) {
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-tab') === tabId);
+      });
+      document.querySelectorAll('.tab-content').forEach(el => {
+        el.classList.remove('active');
+      });
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.add('active');
+
+      const titles = {
+        dashboard: 'Dashboard',
+        stores: 'Users & Stores',
+        setup: 'Setup Wizard',
+        settings: 'Settings'
+      };
+      document.getElementById('pageHeading').textContent = titles[tabId] || 'Admin';
+
+      if (tabId === 'dashboard') { loadStats(); loadStores(); }
+      if (tabId === 'stores') loadStores();
+    }
+
+    document.querySelectorAll('.nav-item').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        const tab = el.getAttribute('data-tab');
+        if (tab) switchTab(tab);
+      });
+    });
+
+    // Load Stats
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/admin/stats');
+        const json = await res.json();
+        if (json.status === 'success') {
+          const d = json.data || {};
+          document.getElementById('statUsers').textContent = d.total_users ?? 0;
+          document.getElementById('statStores').textContent = d.total_stores ?? 0;
+          document.getElementById('statActive').textContent = d.active_stores ?? 0;
+          document.getElementById('statDisabled').textContent = d.disabled_stores ?? 0;
+        }
+      } catch (err) {
+        console.error('Failed to load stats:', err);
+      }
+    }
+
+    // Load Stores Directory
+    async function loadStores() {
+      try {
+        const statusParam = currentFilter === 'all' ? 'all' : currentFilter;
+        const res = await fetch('/api/admin/stores?status=' + encodeURIComponent(statusParam));
+        const json = await res.json();
+        if (json.status === 'success') {
+          storesData = (json.data && Array.isArray(json.data.stores)) ? json.data.stores : (Array.isArray(json.data) ? json.data : []);
+          if (currentFilter === 'all') {
+            allStoresCache = storesData;
+          }
+          const alertList = allStoresCache.length > 0 ? allStoresCache : storesData;
+          renderScopeAlerts(alertList);
+          renderStoresTable(storesData);
+          renderRecentStores(alertList.slice(0, 5));
+        }
+      } catch (err) {
+        console.error('Failed to load stores:', err);
+      }
+    }
+
+    function renderRecentStores(list) {
+      const tbody = document.getElementById('recentStoresTable');
+      if (!list || list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #64748b; padding: 24px;">No stores connected yet. Click "+ Connect Store" to begin.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(s => {
+        const isEnabled = s.status === 'enabled';
+        const dateStr = s.created_at ? new Date(s.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A';
+        return '<tr>' +
+          '<td>' +
+            '<div style="font-weight: 600; color: #0f172a; overflow: hidden; text-overflow: ellipsis;">' + escapeHtml(s.store_name) + '</div>' +
+            '<div style="font-size: 11px; color: #64748b; margin-top: 2px; overflow: hidden; text-overflow: ellipsis;"><a href="https://' + escapeHtml(s.shopify_domain) + '" target="_blank" style="color: #64748b; text-decoration: none;">' + escapeHtml(s.shopify_domain) + ' &nearr;</a></div>' +
+            renderScopeBadges(s) +
+          '</td>' +
+          '<td><div style="color: #334155; font-size: 12px; overflow: hidden; text-overflow: ellipsis;" title="' + escapeHtml(s.source_url) + '">' + escapeHtml(s.source_url) + '</div></td>' +
+          '<td>' +
+            '<span class="status-pill ' + (isEnabled ? 'active' : 'disabled') + '">' +
+              '<span class="status-dot ' + (isEnabled ? 'active' : 'disabled') + '"></span>' +
+              (isEnabled ? 'Active' : 'Disabled') +
+            '</span>' +
+          '</td>' +
+          '<td style="color: #64748b; font-size: 12px;">' + escapeHtml(dateStr) + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function renderStoresTable(list) {
+      const tbody = document.getElementById('storesTableBody');
+      if (!list || list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #64748b; padding: 32px;">No stores found matching your criteria.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(s => {
+        const isEnabled = s.status === 'enabled';
+        const dateStr = s.created_at ? new Date(s.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A';
+        const maskedKey = s.store_key ? (s.store_key.substring(0, 10) + '...' + s.store_key.slice(-4)) : 'N/A';
+
+        return '<tr>' +
+          '<td>' +
+            '<div style="font-weight: 600; color: #0f172a; overflow: hidden; text-overflow: ellipsis;" title="' + escapeHtml(s.store_name) + '">' + escapeHtml(s.store_name) + '</div>' +
+            '<div style="font-size: 11px; color: #64748b; margin-top: 2px; overflow: hidden; text-overflow: ellipsis;"><a href="https://' + escapeHtml(s.shopify_domain) + '" target="_blank" style="color: #64748b; text-decoration: none;" title="' + escapeHtml(s.shopify_domain) + '">' + escapeHtml(s.shopify_domain) + ' &nearr;</a></div>' +
+            renderScopeBadges(s) +
+          '</td>' +
+          '<td>' +
+            '<div style="color: #0f172a; font-weight: 500; overflow: hidden; text-overflow: ellipsis;" title="' + escapeHtml(s.user_name || 'N/A') + '">' + escapeHtml(s.user_name || 'N/A') + '</div>' +
+            '<div style="font-size: 11px; color: #64748b; margin-top: 2px; overflow: hidden; text-overflow: ellipsis;" title="' + escapeHtml(s.user_email || 'N/A') + '">' + escapeHtml(s.user_email || 'N/A') + '</div>' +
+          '</td>' +
+          '<td><div style="color: #334155; font-size: 12px; overflow: hidden; text-overflow: ellipsis;" title="' + escapeHtml(s.source_url) + '">' + escapeHtml(s.source_url) + '</div></td>' +
+          '<td>' +
+            '<div style="display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%;">' +
+              '<span style="font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 2px 6px; border-radius: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis;" title="' + escapeHtml(s.store_key || '') + '">' + escapeHtml(maskedKey) + '</span>' +
+              '<button class="btn-icon-subtle" style="flex-shrink: 0;" data-key="' + escapeHtml(s.store_key) + '" onclick="copyText(this.dataset.key)">Copy</button>' +
+            '</div>' +
+          '</td>' +
+          '<td>' +
+            '<div class="switch-wrap">' +
+              '<label class="switch">' +
+                '<input type="checkbox" ' + (isEnabled ? 'checked' : '') + ' data-id="' + escapeHtml(s.id) + '" data-name="' + escapeHtml(s.store_name) + '" onchange="toggleStoreStatus(this.dataset.id, this.dataset.name, this)" />' +
+                '<span class="slider"></span>' +
+              '</label>' +
+              '<span class="status-pill ' + (isEnabled ? 'active' : 'disabled') + '" style="font-size: 11px;">' +
+                '<span class="status-dot ' + (isEnabled ? 'active' : 'disabled') + '"></span>' +
+                (isEnabled ? 'Active' : 'Off') +
+              '</span>' +
+            '</div>' +
+          '</td>' +
+          '<td style="color: #64748b; font-size: 12px;">' + escapeHtml(dateStr) + '</td>' +
+          '<td style="text-align: right;">' +
+            '<button class="btn-danger-subtle" data-id="' + escapeHtml(s.id) + '" data-name="' + escapeHtml(s.store_name) + '" data-domain="' + escapeHtml(s.shopify_domain) + '" onclick="confirmDeleteStore(this.dataset.id, this.dataset.name, this.dataset.domain)">Delete</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function copyText(str) {
+      navigator.clipboard.writeText(str).then(() => {
+        showToast('Store key copied to clipboard');
+      });
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.segmented-control .seg-btn').forEach(p => {
+        p.classList.toggle('active', p.getAttribute('data-filter') === filter);
+      });
+      loadStores();
+    }
+
+    function handleSearch() {
+      const q = document.getElementById('storeSearchInput').value.toLowerCase().trim();
+      if (!q) {
+        renderStoresTable(storesData);
+        return;
+      }
+      const filtered = storesData.filter(s =>
+        (s.store_name || '').toLowerCase().includes(q) ||
+        (s.shopify_domain || '').toLowerCase().includes(q) ||
+        (s.user_name || '').toLowerCase().includes(q) ||
+        (s.user_email || '').toLowerCase().includes(q)
+      );
+      renderStoresTable(filtered);
+    }
+
+    // Toggle Store Status with Confirmation Modal
+    function toggleStoreStatus(storeId, storeName, checkbox) {
+      const willEnable = checkbox.checked;
+
+      if (!willEnable) {
+        // Disabling requires confirmation
+        checkbox.checked = true; // revert UI until confirmed
+        pendingStoreAction = { type: 'status', storeId, newStatus: 'disabled', checkbox };
+        document.getElementById('modalTitle').textContent = 'Disable Store Access';
+        document.getElementById('modalDesc').textContent =
+          'Are you sure you want to disable "' + storeName + '"? Regular visitors and shoppers on Shopify will immediately be blocked with HTTP 403 Forbidden until re-enabled.';
+        document.getElementById('confirmActionBtn').textContent = 'Disable Store';
+        document.getElementById('confirmModal').classList.add('active');
+      } else {
+        // Enabling is immediate
+        executeStatusChange(storeId, 'enabled', checkbox);
+      }
+    }
+
+    // Delete Store & Permanently Revoke Key
+    function confirmDeleteStore(storeId, storeName, shopifyDomain) {
+      pendingStoreAction = { type: 'delete', storeId, storeName, shopifyDomain };
+      document.getElementById('modalTitle').textContent = 'Delete Store & Disable Key';
+      document.getElementById('modalDesc').textContent =
+        'Are you sure you want to permanently delete "' + storeName + '" (' + shopifyDomain + ')? Its store key will be permanently disabled immediately and can never be reused.';
+      document.getElementById('confirmActionBtn').textContent = 'Delete Permanently';
+      document.getElementById('confirmModal').classList.add('active');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.remove('active');
+      pendingStoreAction = null;
+    }
+
+    document.getElementById('confirmActionBtn').addEventListener('click', () => {
+      if (pendingStoreAction) {
+        const action = pendingStoreAction;
+        closeConfirmModal();
+        if (action.type === 'delete') {
+          executeDeleteStore(action.storeId);
+        } else {
+          executeStatusChange(action.storeId, action.newStatus, action.checkbox);
+        }
+      }
+    });
+
+    async function executeDeleteStore(storeId) {
+      try {
+        const res = await fetch('/api/admin/stores/' + encodeURIComponent(storeId), {
+          method: 'DELETE'
+        });
+        const json = await res.json();
+        if (!res.ok || json.status !== 'success') {
+          throw new Error(json.message || 'Failed to delete store');
+        }
+        showToast('Store deleted and key permanently disabled');
+        loadStats();
+        loadStores();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    async function executeStatusChange(storeId, newStatus, checkbox) {
+      try {
+        const res = await fetch('/api/admin/stores/' + encodeURIComponent(storeId) + '/status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          checkbox.checked = (newStatus === 'enabled');
+          const pill = checkbox.closest('.switch-wrap').querySelector('.status-pill');
+          if (pill) {
+            pill.className = 'status-pill ' + (newStatus === 'enabled' ? 'active' : 'disabled');
+            pill.innerHTML = '<span class="status-dot ' + (newStatus === 'enabled' ? 'active' : 'disabled') + '"></span>' +
+              (newStatus === 'enabled' ? 'Active' : 'Off');
+          }
+          showToast('Store status updated: ' + newStatus);
+          loadStats();
+        } else {
+          throw new Error(json.message || 'Failed to update store');
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+        checkbox.checked = (newStatus !== 'enabled');
+      }
+    }
+
+    // Integrated Setup Form Submit
+    const setupForm = document.getElementById('adminSetupForm');
+    const setupBtn = document.getElementById('setupSubmitBtn');
+    const setupBox = document.getElementById('setupResultBox');
+
+    setupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setupBtn.disabled = true;
+      setupBtn.textContent = 'Verifying connections & registering store...';
+      setupBox.className = 'setup-result';
+      setupBox.innerHTML = '';
+
+      try {
+        const tokenVal = document.getElementById('setup_shopify_token').value.trim();
+        if (!tokenVal.startsWith('shpat_')) {
+          throw new Error("Invalid token format: Shopify Admin API Access Tokens must start with 'shpat_'. It looks like you entered the App API Key or Client ID instead.");
+        }
+
+        const res = await fetch('/api/admin/setup/store-key', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            store_name: document.getElementById('setup_store_name').value.trim(),
+            user_name: document.getElementById('setup_user_name').value.trim(),
+            user_email: document.getElementById('setup_user_email').value.trim(),
+            source_url: document.getElementById('setup_source_url').value.trim(),
+            shopify_store: document.getElementById('setup_shopify_store').value.trim(),
+            shopify_token: document.getElementById('setup_shopify_token').value.trim(),
+            webhook_secret: document.getElementById('setup_webhook_secret').value.trim(),
+            callback_base_url: document.getElementById('setup_callback_base').value.trim()
+          })
+        });
+
+        const json = await res.json();
+        if (!res.ok || json.status !== 'success') {
+          throw new Error(json.message || 'Setup verification failed');
+        }
+
+        const d = json.data;
+        const missingScopes = Array.isArray(d.missing_scopes) ? d.missing_scopes : [];
+        const missingHtml = missingScopes.length > 0
+          ? '<div class="setup-warn-box"><strong>Missing Required Shopify Scopes:</strong> ' +
+              missingScopes.map(sc => '<span class="scope-pill-warn" style="margin-left: 4px;">' + escapeHtml(sc) + '</span>').join('') +
+              '<div style="margin-top: 4px;">Draft Order checkout or orders/create webhook will fail until these scopes are enabled in Shopify Admin.</div>' +
+            '</div>'
+          : '';
+        setupBox.className = 'setup-result ok';
+        setupBox.innerHTML =
+          '<div style="font-weight: 600; color: #065f46; margin-bottom: 6px;">Connected to ' + escapeHtml(d.shopify_shop_name) + ' (' + escapeHtml(d.shopify_currency) + ')</div>' +
+          '<div style="font-size: 12px; color: #047857; margin-bottom: 12px;">Source Catalog: ' + escapeHtml(d.source_store) + ' &bull; Domain Lock: ' + escapeHtml(d.shopify_domain || d.shopify_shop_name) + ' &bull; Webhook: ' + escapeHtml(d.webhook_status || 'unknown') + '</div>' +
+          missingHtml +
+          '<div style="font-size: 12px; font-weight: 500; color: #065f46; margin-bottom: 4px;">Store Key:</div>' +
+          '<div class="token-display" id="generatedKeyOut"></div>' +
+          '<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;">' +
+            '<button type="button" class="btn-secondary" data-key="' + escapeHtml(d.store_key) + '" onclick="copyText(this.dataset.key)">Copy Store Key</button>' +
+            '<button type="button" class="btn-primary" data-tab="stores" onclick="switchTab(this.dataset.tab)">Go to Stores List</button>' +
+          '</div>';
+
+        document.getElementById('generatedKeyOut').textContent = d.store_key;
+        showToast(missingScopes.length > 0 ? 'Store saved with missing scopes warning' : 'Store successfully registered');
+        loadStats();
+        loadStores();
+      } catch (err) {
+        setupBox.className = 'setup-result err';
+        setupBox.textContent = err.message;
+      } finally {
+        setupBtn.disabled = false;
+        setupBtn.textContent = 'Verify & Connect Store';
+      }
+    });
+
+    // Change Password Form Submit
+    document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const curr = document.getElementById('current_password').value;
+      const next = document.getElementById('new_password').value;
+      const conf = document.getElementById('confirm_password').value;
+
+      if (next !== conf) {
+        alert('New passwords do not match');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/admin/change-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ current_password: curr, new_password: next })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          showToast('Password updated successfully');
+          document.getElementById('changePasswordForm').reset();
+        } else {
+          alert('Error: ' + (json.message || 'Failed to update password'));
+        }
+      } catch (err) {
+        alert('Network error: ' + err.message);
+      }
+    });
+
+    // Initialize Active Tab
+    const hash = window.location.hash.replace('#', '');
+    if (hash && ['dashboard', 'stores', 'setup', 'settings'].includes(hash)) {
+      switchTab(hash);
+    } else {
+      switchTab('dashboard');
+    }
+    loadStats();
+    loadStores();
+  </script>
+</body>
+</html>`;
+}
+
+module.exports = {
+    renderAdminLoginPage,
+    renderAdminDashboardPage
+};
